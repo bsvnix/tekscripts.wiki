@@ -1,23 +1,26 @@
 We recently check configuration with routing from eth to wwan.
 So, you need to do this in cli (connected to GW via SSH):
 
-$echo 1 > /proc/sys/net/ipv4/ip_forward
-$vi /home/root/iptables-restore.sh
+> $echo 1 > /proc/sys/net/ipv4/ip_forward  
+> $vi /home/root/iptables-restore.sh
 
 Put this text in file and save it:
  
-!# /bin/bash
-EXTIF=wwan0
-INTIF=eth0
-echo 1 > /proc/sys/net/ipv4/ip_forward
-iptables -A FORWARD -i $EXTIF -o $INTIF -m state --state ESTABLISHED,RELATED -j ACCEPT
-iptables -A FORWARD -i $INTIF -o $EXTIF -j ACCEPT
-iptables -t nat -A POSTROUTING -o $EXTIF -j MASQUERADE
-Then execute these commands:
-$chmod +x /home/root/iptables-restore.sh
-$crontab -e
-Add this line and save file:
-@reboot sleep 30 && bash /home/root/iptables-restore.sh
+> !# /bin/bash  
+> EXTIF=wwan0  
+> INTIF=eth0  
+> echo 1 > /proc/sys/net/ipv4/ip_forward  
+> iptables -A FORWARD -i $EXTIF -o $INTIF -m state --state ESTABLISHED,RELATED -j ACCEPT  
+> iptables -A FORWARD -i $INTIF -o $EXTIF -j ACCEPT  
+> iptables -t nat -A POSTROUTING -o $EXTIF -j MASQUERADE  
+
+Then execute these commands:  
+> $chmod +x /home/root/iptables-restore.sh  
+> $crontab -e  
+
+Add this line and save file:  
+> @reboot sleep 30 && bash /home/root/iptables-restore.sh  
+
 Now you can try reboot and check, routing start work after 30 seconds delay on reboot.
 The most important in this case:
 -	We setup static IP on eth0 interface
